@@ -331,6 +331,62 @@
       color: #fcd34d;
       border-color: rgba(251, 191, 36, 0.7);
     }
+
+    /* ===== v2: พรีวิวจอ LED, สีรายตัวอักษร, ขนาดตัวอักษร ===== */
+    .row2 { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .row2 .select { flex: 1; min-width: 140px; }
+    .btn-small {
+      padding: 7px 12px; border-radius: 999px; font-size: 12px; cursor: pointer;
+      border: 1px solid rgba(148, 163, 184, 0.5); background: rgba(15, 23, 42, 0.9); color: #e5e7eb;
+    }
+    .btn-small.accent {
+      border-color: rgba(56, 189, 248, 0.8); color: #7dd3fc;
+    }
+    .btn-small:hover { background: rgba(30, 41, 59, 0.95); }
+    .sel-color-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 8px; }
+    .sel-color-row input[type="color"] {
+      width: 40px; height: 32px; padding: 0; border-radius: 10px;
+      border: 1px solid rgba(55, 65, 81, 0.9); background: transparent;
+    }
+    .led-wrap { display: flex; justify-content: center; padding: 10px 0 4px; }
+    .led-screen {
+      position: relative; background: #000; overflow: hidden;
+      border: 3px solid #1f2937; border-radius: 6px;
+      box-shadow: 0 0 0 1px rgba(148, 163, 184, 0.25), inset 0 0 18px rgba(0, 0, 0, 0.9);
+      /* ลายตารางจุด LED */
+      background-image:
+        linear-gradient(rgba(0,0,0,0.55) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0,0,0,0.55) 1px, transparent 1px);
+    }
+    .led-logo { position: absolute; image-rendering: pixelated; }
+    .led-text {
+      position: absolute; top: 0; bottom: 0; display: flex; flex-direction: column;
+      justify-content: center; /* safe center: ถ้าข้อความล้นจะไม่ถูกตัดด้านบน */
+    }
+    .led-text-inner {
+      margin-block: auto; text-align: center; white-space: pre-wrap;
+      overflow-wrap: anywhere; font-weight: 600; font-family: "Noto Sans Thai", system-ui, sans-serif;
+    }
+    .led-text.scroll { display: block; }
+    .led-text.scroll .led-text-inner {
+      position: absolute; left: 0; white-space: nowrap; width: max-content; text-align: left;
+      animation-name: ledScroll; animation-timing-function: linear; animation-iteration-count: infinite;
+    }
+    .led-text.blink .led-text-inner {
+      animation: ledBlink var(--blink-period, 1s) steps(1, end) infinite;
+    }
+    .led-text.vscroll .led-text-inner {
+      margin-block: 0; animation: ledVScroll var(--vs-duration, 6s) linear infinite;
+    }
+    @keyframes ledScroll { from { transform: translateX(var(--sx-from, 100%)); } to { transform: translateX(-100%); } }
+    @keyframes ledBlink { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0; } }
+    @keyframes ledVScroll {
+      0%, 20% { transform: translateY(0); }
+      80%, 100% { transform: translateY(var(--vs-dist, 0px)); }
+    }
+    .preview-info { text-align: center; font-size: 11px; color: #9ca3af; margin: 6px 0 2px; }
+    .preview-meta2 { display: flex; justify-content: center; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+
     @media (max-width: 480px) {
       .container {
         padding: 16px 14px 20px;
@@ -355,17 +411,24 @@
     </div>
 
     <div class="field">
-      <label for="logoUrl">URL โลโก้ <span>(ลิงก์รูป PNG/JPG บนอินเทอร์เน็ต)</span></label>
-      <input id="logoUrl" class="input" placeholder="https://example.com/logo.png" />
+      <label for="logoUrl">URL โลโก้ <span>(ลิงก์ตรงไฟล์ JPG/PNG ที่เปิดในเบราว์เซอร์แล้วเห็นรูป)</span></label>
+      <input id="logoUrl" class="input" placeholder="https://.../logo.jpg" />
     </div>
 
     <div class="field">
-      <label for="text">ข้อความบนป้าย</label>
-      <textarea id="text" class="textarea" rows="2" placeholder="ข้อความที่จะโชว์บนป้าย"></textarea>
+      <label for="text">ข้อความบนป้าย <span>(กด Enter เพื่อขึ้นบรรทัดใหม่เองได้ — ถ้ายาวเกินจอป้ายจะตัดขึ้นบรรทัดใหม่ให้อัตโนมัติ)</span></label>
+      <textarea id="text" class="textarea" rows="3" placeholder="ข้อความที่จะโชว์บนป้าย"></textarea>
+      <div class="sel-color-row">
+        <input id="selColor" type="color" value="#ff0000" title="สีสำหรับข้อความที่เลือก" />
+        <button id="applySelColorBtn" type="button" class="btn-small accent">ใส่สีให้ข้อความที่เลือก</button>
+        <button id="clearSelColorBtn" type="button" class="btn-small">คืนเป็นสีหลัก (ที่เลือก)</button>
+        <button id="clearAllColorBtn" type="button" class="btn-small">ล้างสีรายตัวอักษรทั้งหมด</button>
+      </div>
+      <div class="helper">ลากคลุมตัวอักษรในช่องด้านบน → เลือกสี → กด “ใส่สีให้ข้อความที่เลือก” (ตัวอักษรที่ไม่ได้ระบายจะใช้ “สีหลัก” ด้านล่าง)</div>
     </div>
 
     <div class="field">
-      <label>สีข้อความ และรูปแบบการแสดงผล</label>
+      <label>สีหลัก / รูปแบบการแสดงผล / ขนาดตัวอักษร</label>
       <div class="color-row">
         <input id="colorPicker" type="color" value="#00ff00" />
         <input id="colorHex" class="input" placeholder="#00ff00" value="#00ff00" />
@@ -374,11 +437,17 @@
           <option value="scroll">Scroll</option>
           <option value="blink">Blink</option>
         </select>
+        <select id="fontSize" class="select" title="ขนาดตัวอักษร">
+          <option value="1">เล็ก (14 px)</option>
+          <option value="2">กลาง (16 px)</option>
+          <option value="3">ใหญ่ (24 px)</option>
+        </select>
       </div>
+      <div class="helper">ฟอนต์ไทยบนป้ายมี 3 ขนาด · Scroll = ป้ายวิ่งบรรทัดเดียว (ไม่ตัดบรรทัด) · Static/Blink = ตัดบรรทัดอัตโนมัติ</div>
     </div>
 
     <div class="field">
-      <label>ความเร็วการแสดงผล <span>(1 ช้า - 10 เร็ว ใช้กับ Scroll/Blink)</span></label>
+      <label>ความเร็วการแสดงผล <span>(1 ช้า - 10 เร็ว ใช้กับ Scroll/Blink และการเลื่อนข้อความยาว)</span></label>
       <div class="range-row">
         <input id="speed" type="range" min="1" max="10" value="5" />
         <div class="range-value" id="speedValue">5</div>
@@ -402,19 +471,18 @@
       <div id="updatedAtText"></div>
     </div>
 
-    <div class="preview-card">
-      <div class="preview-logo">
-        <img id="previewLogo" alt="" />
+    <div class="led-wrap">
+      <div id="ledScreen" class="led-screen">
+        <img id="previewLogo" class="led-logo" alt="" />
+        <div id="ledText" class="led-text"><div id="ledTextInner" class="led-text-inner"></div></div>
       </div>
-      <div class="preview-text-wrap">
-        <div id="previewText" class="preview-text">ข้อความตัวอย่าง</div>
-        <div class="preview-meta">
-          <span id="previewStyle" class="chip chip-style">STYLE: STATIC</span>
-          <span id="previewColor" class="chip chip-color">COLOR: #00FF00</span>
-          <span id="previewSpeed" class="chip chip-style">SPEED: 5</span>
-        </div>
-      </div>
-      <div class="preview-scanline"></div>
+    </div>
+    <div class="preview-info" id="panelInfo">ขนาดจอ: 64×32 (ค่าเริ่มต้น — ป้ายยังไม่รายงานขนาด) · พรีวิวโดยประมาณ ฟอนต์จริงบนป้ายอาจต่างเล็กน้อย</div>
+    <div class="preview-meta2">
+      <span id="previewStyle" class="chip chip-style">STYLE: STATIC</span>
+      <span id="previewColor" class="chip chip-color">COLOR: #00FF00</span>
+      <span id="previewSize" class="chip chip-id">SIZE: 14px</span>
+      <span id="previewSpeed" class="chip chip-style">SPEED: 5</span>
     </div>
 
     <div class="helper">
@@ -451,6 +519,17 @@
     const statusText = document.getElementById("statusText");
     const updatedAtText = document.getElementById("updatedAtText");
 
+    // ขนาดตัวอักษรบนป้าย (ต้องตรงกับ FONT_SPECS ในเฟิร์มแวร์)
+    //   top/bottom/pitch = พิกเซลบนป้าย, css = ขนาดฟอนต์โดยประมาณสำหรับพรีวิว
+    const FONT_META = {
+      1: { label: "14px", top: 14, bottom: 3, pitch: 15, css: 12 },
+      2: { label: "16px", top: 16, bottom: 3, pitch: 17, css: 14 },
+      3: { label: "24px", top: 24, bottom: 5, pitch: 26, css: 21 },
+    };
+    const LOGO_W = 16;
+    // ขนาดจอ (อัปเดตจากที่ป้ายรายงานกลับมา)
+    let panel = { w: 64, h: 32, reported: false };
+
     function setStatus(ok, text) {
       statusText.textContent = text;
       if (ok) {
@@ -476,19 +555,34 @@
     const colorPicker = document.getElementById("colorPicker");
     const colorHexInput = document.getElementById("colorHex");
     const styleSelect = document.getElementById("style");
+    const fontSizeSelect = document.getElementById("fontSize");
     const speedInput = document.getElementById("speed");
     const speedValue = document.getElementById("speedValue");
     const saveBtn = document.getElementById("saveBtn");
     const refreshBtn = document.getElementById("refreshBtn");
+    const selColor = document.getElementById("selColor");
+    const applySelColorBtn = document.getElementById("applySelColorBtn");
+    const clearSelColorBtn = document.getElementById("clearSelColorBtn");
+    const clearAllColorBtn = document.getElementById("clearAllColorBtn");
 
+    const ledScreen = document.getElementById("ledScreen");
+    const ledText = document.getElementById("ledText");
+    const ledTextInner = document.getElementById("ledTextInner");
     const previewLogo = document.getElementById("previewLogo");
-    const previewText = document.getElementById("previewText");
     const previewStyle = document.getElementById("previewStyle");
     const previewColor = document.getElementById("previewColor");
+    const previewSize = document.getElementById("previewSize");
     const previewSpeed = document.getElementById("previewSpeed");
+    const panelInfo = document.getElementById("panelInfo");
     const historyBox = document.getElementById("historyBox");
 
     let unsubscribeDisplay = null;
+    let lastAppliedUpdatedAt = null;
+
+    // ---------- สีรายตัวอักษร ----------
+    // charColors[i] = สีของ code point ลำดับที่ i ในช่องข้อความ  (null = ใช้ "สีหลัก")
+    let charColors = [];
+    let prevChars = [];
 
     function normalizeHex(hex) {
       if (!hex) return "#ffffff";
@@ -505,30 +599,203 @@
 
     // เตรียมข้อความไทยให้สระติดตัวอักษรบนแผง LED มากขึ้น
     // โดยแยก ำ (U+0E33) เป็น ํ + า และตัดอักขระควบคุมที่ทำให้เว้นช่อง
-    function normalizeThaiText(text) {
+    function normalizeThaiRaw(text) {
       if (!text) return "";
       return text
         .normalize("NFC")
         .replace(/[\u200B-\u200D\uFEFF]/g, "")
-        .replace(/\u0E33/g, "\u0E4D\u0E32")
-        .trim();
+        .replace(/\u0E33/g, "\u0E4D\u0E32");
+    }
+    function normalizeThaiText(text) {
+      return normalizeThaiRaw(text).trim();
+    }
+
+    function mainColor() {
+      return normalizeHex(colorHexInput.value || colorPicker.value || "#00ff00");
+    }
+
+    // แบ่งข้อความเป็น "กลุ่มตัวอักษร" (พยัญชนะ + สระ/วรรณยุกต์ที่ติดกัน) พร้อม index ของ code point แรก
+    const segmenter = (typeof Intl !== "undefined" && Intl.Segmenter)
+      ? new Intl.Segmenter("th", { granularity: "grapheme" }) : null;
+    function clusters(text) {
+      const out = [];
+      let cp = 0;
+      const pieces = segmenter
+        ? Array.from(segmenter.segment(text), (s) => s.segment)
+        : Array.from(text);
+      for (const str of pieces) {
+        out.push({ str, cpStart: cp });
+        cp += Array.from(str).length;
+      }
+      return out;
+    }
+
+    // ตอนพิมพ์/ลบ/วาง: เทียบข้อความเก่า-ใหม่ (ส่วนหน้าเหมือน + ส่วนท้ายเหมือน) เพื่อให้สีของตัวที่ไม่ถูกแก้ยังอยู่
+    function syncColorsAfterEdit() {
+      const next = Array.from(textInput.value);
+      const old = prevChars;
+      const maxCommon = Math.min(old.length, next.length);
+      let p = 0;
+      while (p < maxCommon && old[p] === next[p]) p++;
+      let s = 0;
+      while (s < maxCommon - p && old[old.length - 1 - s] === next[next.length - 1 - s]) s++;
+      const out = [];
+      for (let i = 0; i < p; i++) out.push(charColors[i] || null);
+      for (let i = 0; i < next.length - p - s; i++) out.push(null);
+      for (let i = 0; i < s; i++) out.push(charColors[old.length - s + i] || null);
+      charColors = out;
+      prevChars = next;
+    }
+
+    // UTF-16 index (จาก selectionStart/End) -> index ของ code point
+    function cpIndex(utf16Index) {
+      return Array.from(textInput.value.slice(0, utf16Index)).length;
+    }
+
+    // สีของกลุ่มตัวอักษร = สีแรกที่ถูกระบายในกลุ่มนั้น (ไม่มี = null = สีหลัก)
+    function clusterColor(cl) {
+      const n = Array.from(cl.str).length;
+      for (let i = 0; i < n; i++) {
+        const c = charColors[cl.cpStart + i];
+        if (c) return c;
+      }
+      return null;
+    }
+
+    // ระบาย/ล้างสี: ขยายช่วงที่เลือกให้ครบทั้งกลุ่มตัวอักษร
+    // (เลือกแค่ “ำ” หรือวรรณยุกต์ ก็จะระบายทั้ง “น้ำ” เพราะบนป้ายสระ/วรรณยุกต์ต้องสีเดียวกับพยัญชนะ)
+    function paintSelection(colorOrNull) {
+      const a = cpIndex(textInput.selectionStart);
+      const b = cpIndex(textInput.selectionEnd);
+      if (a === b) {
+        setStatus(false, "ยังไม่ได้เลือกข้อความ — ลากคลุมตัวอักษรในช่องข้อความก่อน");
+        return;
+      }
+      const c = colorOrNull ? normalizeHex(colorOrNull) : null;
+      for (const cl of clusters(textInput.value)) {
+        const n = Array.from(cl.str).length;
+        if (cl.cpStart < b && cl.cpStart + n > a) {
+          for (let i = 0; i < n; i++) charColors[cl.cpStart + i] = c;
+        }
+      }
+      setStatus(true, c ? "ใส่สีให้ข้อความที่เลือกแล้ว (กด “ส่งไปที่ป้าย” เพื่อให้ป้ายเปลี่ยนตาม)" : "คืนเป็นสีหลักแล้ว");
+      updatePreview();
+    }
+
+    // สร้าง segments = [{text, color}] สำหรับส่งไปป้าย
+    //  - สีของกลุ่มตัวอักษร = สีที่ระบายไว้ในกลุ่มนั้น (สระ/วรรณยุกต์จึงได้สีเดียวกับพยัญชนะ)
+    //  - ตัดช่องว่างหัว-ท้าย และรวมช่วงที่สีเดียวกันติดกัน
+    function buildSegments() {
+      const text = textInput.value;
+      const def = mainColor();
+      let cl = clusters(text);
+      while (cl.length && cl[0].str.trim() === "") cl.shift();
+      while (cl.length && cl[cl.length - 1].str.trim() === "") cl.pop();
+      const segs = [];
+      for (const c of cl) {
+        const col = normalizeHex(clusterColor(c) || def);
+        const t = normalizeThaiRaw(c.str);
+        if (!t) continue;
+        const last = segs[segs.length - 1];
+        if (last && last.color === col) last.text += t;
+        else segs.push({ text: t, color: col });
+      }
+      return segs;
+    }
+
+    // ---------- พรีวิว ----------
+    function animDelayMs(speed) {
+      // เหมือน map(speed, 1, 10, 120, 18) ของ Arduino (จำนวนเต็ม)
+      return Math.trunc(((speed - 1) * (18 - 120)) / (10 - 1)) + 120;
+    }
+
+    function renderPreviewText(text, def) {
+      ledTextInner.textContent = "";
+      const cl = clusters(text);
+      for (const c of cl) {
+        const span = document.createElement("span");
+        span.textContent = c.str;
+        span.style.color = clusterColor(c) || def;
+        ledTextInner.appendChild(span);
+      }
     }
 
     function updatePreview() {
       const logoUrl = logoInput.value.trim();
-      const text = normalizeThaiText(textInput.value) || "ข้อความตัวอย่าง";
-      const colorHex = normalizeHex(colorHexInput.value || colorPicker.value || "#ffffff");
+      const raw = textInput.value;
+      const def = mainColor();
       const style = styleSelect.value || "static";
+      const fontKey = Number(fontSizeSelect.value || 1);
+      const fm = FONT_META[fontKey] || FONT_META[1];
       const speed = Number(speedInput.value || 5);
 
+      // ขนาดพรีวิว: ขยายจุดให้พอดีความกว้างฟอร์ม (สูงสุด 10 เท่า)
+      const maxW = Math.max(240, Math.min(560, (document.querySelector(".container").clientWidth || 600) - 60));
+      const scale = Math.max(2, Math.min(10, Math.floor(maxW / panel.w)));
+      ledScreen.style.width = panel.w * scale + "px";
+      ledScreen.style.height = panel.h * scale + "px";
+      ledScreen.style.backgroundSize = scale + "px " + scale + "px";
+
+      // โลโก้ 16x16 ชิดซ้าย กึ่งกลางแนวตั้ง
+      const hasLogo = !!logoUrl;
       previewLogo.src = logoUrl || "";
-      previewLogo.style.display = logoUrl ? "block" : "none";
-      previewText.textContent = text;
-      previewText.style.color = colorHex;
+      previewLogo.style.display = hasLogo ? "block" : "none";
+      previewLogo.style.left = 1 * scale + "px";
+      previewLogo.style.top = Math.round((panel.h - LOGO_W) / 2) * scale + "px";
+      previewLogo.style.width = LOGO_W * scale + "px";
+      previewLogo.style.height = LOGO_W * scale + "px";
+
+      // พื้นที่ข้อความ (เหมือนเฟิร์มแวร์: เว้นซ้าย 19px ถ้ามีโลโก้ ไม่งั้น 2px, เว้นขวา 1px)
+      const left = hasLogo ? LOGO_W + 3 : 2;
+      const areaW = Math.max(1, panel.w - left - 1);
+      ledText.style.left = left * scale + "px";
+      ledText.style.width = areaW * scale + "px";
+      ledText.style.height = "100%";
+
+      ledText.className = "led-text";
+      ledTextInner.style.fontSize = fm.css * scale + "px";
+      ledTextInner.style.lineHeight = fm.pitch * scale + "px";
+      ledTextInner.style.animationDuration = "";
+      renderPreviewText(raw || "ข้อความตัวอย่าง", def);
+      if (!raw) ledTextInner.style.opacity = "0.45"; else ledTextInner.style.opacity = "1";
+
+      const delay = animDelayMs(speed);
+      if (style === "scroll") {
+        ledText.classList.add("scroll");
+        ledText.style.left = left * scale + "px";
+        // ความเร็ว = 1 พิกเซลต่อ delay ms เหมือนป้ายจริง
+        const w = ledTextInner.scrollWidth / scale;
+        ledText.style.setProperty("--sx-from", areaW * scale + "px");
+        ledTextInner.style.animationDuration = Math.max(1, ((areaW + w) * delay) / 1000) + "s";
+      } else {
+        const blockH = (Math.round(ledTextInner.scrollHeight / (fm.pitch * scale)) - 1) * fm.pitch + fm.top + fm.bottom;
+        if (blockH > panel.h) {
+          // ข้อความสูงเกินจอ -> ป้ายจะเลื่อนขึ้นช้า ๆ
+          ledText.classList.add("vscroll");
+          ledText.style.setProperty("--vs-dist", -(blockH - panel.h) * scale + "px");
+          ledText.style.setProperty("--vs-duration", ((blockH - panel.h) * delay) / 1000 + 3 + "s");
+        }
+        if (style === "blink") {
+          ledText.classList.add("blink");
+          // พรีวิวกะพริบช้ากว่าป้ายจริงเพื่อให้ดูง่าย
+          ledText.style.setProperty("--blink-period", Math.max(0.3, (delay * 8) / 1000) + "s");
+        }
+      }
+
       previewStyle.textContent = "STYLE: " + style.toUpperCase();
-      previewColor.textContent = "COLOR: " + colorHex;
+      previewColor.textContent = "COLOR: " + def;
+      previewSize.textContent = "SIZE: " + fm.label;
       previewSpeed.textContent = "SPEED: " + speed;
       speedValue.textContent = speed;
+    }
+
+    function applyPanelInfo(data) {
+      const w = Number(data.panelW);
+      const h = Number(data.panelH);
+      if (w > 0 && h > 0) {
+        panel = { w, h, reported: true };
+        panelInfo.textContent = "ขนาดจอ: " + w + "×" + h + " px (ตรวจจากป้ายจริง) · พรีวิวโดยประมาณ ฟอนต์จริงบนป้ายอาจต่างเล็กน้อย";
+      }
     }
 
     function applyDisplayData(data) {
@@ -538,23 +805,56 @@
       colorPicker.value = color;
       colorHexInput.value = color;
       styleSelect.value = data.style || "static";
+      fontSizeSelect.value = String(FONT_META[data.fontSize] ? data.fontSize : 1);
       speedInput.value = data.speed || 5;
+
+      // คืนค่าสีรายตัวอักษรจาก segments (ใช้ได้เมื่อ segments ต่อกันแล้วตรงกับ text เท่านั้น)
+      const chars = Array.from(textInput.value);
+      charColors = chars.map(() => null);
+      if (Array.isArray(data.segments) && data.segments.length) {
+        const joined = data.segments.map((s) => s.text || "").join("");
+        if (joined === textInput.value) {
+          const def = normalizeHex(color);
+          let i = 0;
+          for (const s of data.segments) {
+            const c = normalizeHex(s.color || def);
+            for (const _ of Array.from(s.text || "")) {
+              charColors[i++] = c === def ? null : c;
+            }
+          }
+        }
+      }
+      prevChars = chars;
+
+      lastAppliedUpdatedAt = data.updatedAt || null;
       if (data.updatedAt) {
         const d = new Date(data.updatedAt);
         updatedAtText.textContent = "อัปเดตล่าสุด: " + d.toLocaleString("th-TH");
       }
+      applyPanelInfo(data);
       updatePreview();
     }
 
+    // ---------- events ----------
     logoInput.addEventListener("input", updatePreview);
-    textInput.addEventListener("input", updatePreview);
+    textInput.addEventListener("input", () => { syncColorsAfterEdit(); updatePreview(); });
     colorPicker.addEventListener("input", (e) => {
       colorHexInput.value = e.target.value.toUpperCase();
       updatePreview();
     });
     colorHexInput.addEventListener("input", updatePreview);
     styleSelect.addEventListener("change", updatePreview);
+    fontSizeSelect.addEventListener("change", updatePreview);
     speedInput.addEventListener("input", updatePreview);
+    window.addEventListener("resize", updatePreview);
+
+    applySelColorBtn.addEventListener("click", () => paintSelection(selColor.value));
+    clearSelColorBtn.addEventListener("click", () => paintSelection(null));
+    clearAllColorBtn.addEventListener("click", () => {
+      charColors = Array.from(textInput.value).map(() => null);
+      setStatus(true, "ล้างสีรายตัวอักษรทั้งหมดแล้ว");
+      updatePreview();
+    });
 
     function renderHistory(items) {
       if (!items.length) {
@@ -563,11 +863,13 @@
       }
       historyBox.innerHTML = items.map((item) => {
         const dateText = new Date(item.ts).toLocaleString("th-TH");
+        const sizeText = item.fontSize && FONT_META[item.fontSize] ? FONT_META[item.fontSize].label : "-";
         return `
           <div class="history-item">
             <div><span class="pill pill-blue">${item.style || "static"}</span>
             <span class="pill pill-green">สี ${item.color || "-"}</span>
-            <span class="pill pill-orange">สปีด ${item.speed || "-"}</span></div>
+            <span class="pill pill-orange">สปีด ${item.speed || "-"}</span>
+            <span class="pill pill-blue">ขนาด ${sizeText}</span></div>
             <div>${item.text ? item.text.replace(/</g,"&lt;") : "(ว่าง)"}</div>
             <div class="history-meta">${dateText}</div>
           </div>
@@ -610,7 +912,15 @@
             setStatus(true, "ยังไม่มีข้อมูลใน Firestore (จะถูกสร้างเมื่อกดบันทึก)");
             return;
           }
-          applyDisplayData(doc.data());
+          const data = doc.data();
+          // ป้ายรายงานขนาดจอกลับมาได้ทุกเมื่อ: อัปเดตแค่ขนาดพรีวิว ไม่ทับสิ่งที่กำลังพิมพ์อยู่
+          // ฟอร์มจะถูกเขียนทับเฉพาะเมื่อมีการส่งคำสั่งใหม่ (updatedAt เปลี่ยน) หรือโหลดครั้งแรก
+          if (lastAppliedUpdatedAt === null || data.updatedAt !== lastAppliedUpdatedAt) {
+            applyDisplayData(data);
+          } else {
+            applyPanelInfo(data);
+            updatePreview();
+          }
           setStatus(true, "Realtime sync จาก Firestore");
         }, (err) => {
           console.error(err);
@@ -645,12 +955,16 @@
         alert("ยังไม่ได้ตั้งค่า Firebase config");
         return;
       }
+      const segments = buildSegments();
       const data = {
         logoUrl: logoInput.value.trim(),
+        // text/color คงไว้เพื่อให้เฟิร์มแวร์รุ่นเก่ายังอ่านได้ (รุ่นใหม่ใช้ segments)
         text: normalizeThaiText(textInput.value),
-        color: normalizeHex(colorHexInput.value || colorPicker.value),
+        color: mainColor(),
         style: styleSelect.value || "static",
+        fontSize: Number(fontSizeSelect.value || 1),
         speed: Number(speedInput.value || 5),
+        segments,
         updatedAt: Date.now(),
       };
       saveBtn.disabled = true;
@@ -666,10 +980,12 @@
             text: data.text,
             color: data.color,
             style: data.style,
+            fontSize: data.fontSize,
             speed: data.speed,
             createdAt: firebase.firestore.FieldValue.serverTimestamp(),
           }),
         ]);
+        lastAppliedUpdatedAt = data.updatedAt;
         const d = new Date(data.updatedAt);
         updatedAtText.textContent =
           "อัปเดตล่าสุด: " + d.toLocaleString("th-TH");
