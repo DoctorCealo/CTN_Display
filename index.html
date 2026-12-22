@@ -454,6 +454,20 @@
       </div>
     </div>
 
+    <div class="field">
+      <label for="chainCount">จำนวนแผงที่ต่อกัน <span>(ตั้งครั้งเดียว ป้ายจำค่าเอง ไม่ต้องแก้โค้ดหรือแฟลชซ้ำ)</span></label>
+      <div class="row2">
+        <select id="chainCount" class="select">
+          <option value="1">1 แผง (64×32)</option>
+          <option value="2">2 แผง (128×32)</option>
+          <option value="3">3 แผง (192×32)</option>
+          <option value="4">4 แผง (256×32)</option>
+        </select>
+        <button id="setChainBtn" type="button" class="btn-small accent">ตั้งค่าและรีสตาร์ตป้าย</button>
+      </div>
+      <div class="helper">ต่อแผงเพิ่มแล้ว เลือกจำนวนที่นี่ แล้วกดปุ่ม ป้ายจะรีสตาร์ตเองและรายงานขนาดจอใหม่กลับมา (HUB75 ตรวจจำนวนแผงเองด้วยฮาร์ดแวร์ไม่ได้)</div>
+    </div>
+
     <div class="buttons">
       <button id="saveBtn" class="btn-primary">
         <span>ส่งไปที่ป้าย</span>
@@ -564,6 +578,8 @@
     const applySelColorBtn = document.getElementById("applySelColorBtn");
     const clearSelColorBtn = document.getElementById("clearSelColorBtn");
     const clearAllColorBtn = document.getElementById("clearAllColorBtn");
+    const chainSelect = document.getElementById("chainCount");
+    const setChainBtn = document.getElementById("setChainBtn");
 
     const ledScreen = document.getElementById("ledScreen");
     const ledText = document.getElementById("ledText");
@@ -796,6 +812,11 @@
         panel = { w, h, reported: true };
         panelInfo.textContent = "ขนาดจอ: " + w + "×" + h + " px (ตรวจจากป้ายจริง) · พรีวิวโดยประมาณ ฟอนต์จริงบนป้ายอาจต่างเล็กน้อย";
       }
+      // จำนวนแผงที่ป้ายใช้อยู่จริง (ไม่ทับค่าที่ผู้ใช้กำลังเลือก)
+      const chain = Number(data.panelChain);
+      if (chain >= 1 && chain <= 4 && document.activeElement !== chainSelect) {
+        chainSelect.value = String(chain);
+      }
     }
 
     function applyDisplayData(data) {
@@ -1001,6 +1022,28 @@
       }
     }
 
+    // สั่งเปลี่ยนจำนวนแผง: เขียนเฉพาะ panelChain (ไม่แตะ updatedAt/ข้อความ)
+    // ป้ายอ่านเจอตอน poll (ราว 2.5 วินาที) -> จำใน NVS -> รีสตาร์ต -> รายงาน panelW/panelH ใหม่
+    async function setPanelChain() {
+      if (!db) {
+        alert("ยังไม่ได้ตั้งค่า Firebase config");
+        return;
+      }
+      const n = Number(chainSelect.value);
+      setChainBtn.disabled = true;
+      try {
+        await db.collection("display").doc(DISPLAY_ID).set({ panelChain: n }, { merge: true });
+        setStatus(true, "ส่งคำสั่งแล้ว: ป้ายจะรีสตาร์ตภายในไม่กี่วินาที แล้วรายงานขนาดจอใหม่");
+      } catch (e) {
+        console.error(e);
+        setStatus(false, "ตั้งค่าจำนวนแผงไม่สำเร็จ");
+        alert("ตั้งค่าจำนวนแผงล้มเหลว (ดู console log)");
+      } finally {
+        setChainBtn.disabled = false;
+      }
+    }
+
+    setChainBtn.addEventListener("click", setPanelChain);
     saveBtn.addEventListener("click", saveToFirestore);
     refreshBtn.addEventListener("click", loadFromFirestore);
 
